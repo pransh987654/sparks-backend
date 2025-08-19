@@ -1,0 +1,51 @@
+services:
+  user-management-service:
+    build:
+      context: ./user-management-service
+      dockerfile: Dockerfile.dev
+    container_name: user-management-service
+    environment:
+      - PORT=3000
+      - NODE_ENV=development
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+      - MONGO_DB_NAME=${MONGO_DB_NAME}
+      - MONGO_URI=${MONGO_URI}
+    ports:
+      - "3001:3000"  
+    networks:
+      - app-network
+    command: npm run dev
+
+  # email-worker:
+  #   container_name: email-worker
+  #   build:
+  #     context: ./email-worker
+  #     dockerfile: Dockerfile
+  #   networks:
+  #     - app-network
+      
+
+    restart: always
+  mongo:
+    image: mongo:latest
+    container_name: mongo-db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+    ports:
+      - "27017:27017"
+    networks:
+      - app-network
+    volumes:
+      - mongo-data:/data/db
+
+      
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
+    driver: local
